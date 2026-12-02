@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ display:flex;justify-content:center;align-items:center;
+ background:linear-gradient(145deg,#080b18,#17132c);
+ font-family:Arial,sans-serif;color:white;
+}
+.calculator{
+ width:100%;max-width:390px;padding:25px;
+ background:#141827;border-radius:30px;
+ box-shadow:0 20px 60px #0009;
+}
+h2{text-align:center;letter-spacing:2px;color:#a78bfa}
+.display{
+ height:125px;background:#0b1020;
+ border-radius:20px;margin:20px 0;padding:20px;
+ display:flex;flex-direction:column;
+ justify-content:flex-end;align-items:flex-end;
+ overflow:hidden;
+}
+#history{color:#8992aa;font-size:17px;min-height:25px}
+#screen{font-size:38px;max-width:100%;overflow:hidden}
+.buttons{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+}
+button{
+ border:0;border-radius:17px;height:68px;
+ background:#242c40;color:white;
+ font-size:23px;font-weight:bold;
+ transition:transform .1s,background .1s;
+}
+button:active{transform:scale(.92);background:#596080}
+.op{background:#393052;color:#c4a7ff}
+.clear{background:#663044;color:#ff9db4}
+.equal{background:linear-gradient(135deg,#7655ee,#a04bea)}
+.zero{grid-column:span 2}
+</style>
+</head>
+<body>
+<div class="calculator">
+<h2>CALCULATOR</h2>
+<div class="display">
+<div id="history"></div>
+<div id="screen">0</div>
+</div>
+<div class="buttons">
+<button class="clear" onclick="clearAll()">AC</button>
+<button class="op" onclick="del()">⌫</button>
+<button class="op" onclick="add('%')">%</button>
+<button class="op" onclick="add('/')">÷</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="op" onclick="add('*')">×</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="op" onclick="add('-')">−</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="op" onclick="add('+')">+</button>
+
+<button class="zero" onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+</div>
+</div>
+<script>
+let expression='';
+const screen=document.getElementById('screen');
+const history=document.getElementById('history');
+
+function show(){
+ screen.textContent=expression||'0';
+}
+function add(value){
+ expression+=value;
+ show();
+}
+function clearAll(){
+ expression='';
+ history.textContent='';
+ show();
+}
+function del(){
+ expression=expression.slice(0,-1);
+ show();
+}
+function calculate(){
+ try{
+  if(!expression || !/^[0-9+\-*/%.() ]+$/.test(expression)) return;
+  let result=Function('"use strict";return ('+expression+')')();
+  if(!Number.isFinite(result)) throw Error();
+  history.textContent=expression+' =';
+  expression=String(Number(result.toPrecision(12)));
+  show();
+ }catch(e){
+  screen.textContent='Error';
+  expression='';
+ }
+}
+document.addEventListener('keydown',e=>{
+ if(/[0-9.+\-*/%]/.test(e.key)&&e.key.length===1)add(e.key);
+ else if(e.key==='Enter')calculate();
+ else if(e.key==='Backspace')del();
+ else if(e.key==='Escape')clearAll();
+});
+</script>
+</body>
+</html>
+
